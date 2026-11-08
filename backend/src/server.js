@@ -4,6 +4,7 @@ require('dotenv').config({ path: path.resolve(__dirname, '../.env') });
 const app = require('./app');
 const connectDB = require('./config/db');
 const { initRealtime } = require('./realtime/socket');
+const { startNewsletterScheduler } = require('./jobs/newsletterScheduler');
 
 const PORT = process.env.PORT || 3000;
 // Toutes les interfaces : indispensable dans un conteneur, où le trafic arrive par
@@ -23,6 +24,9 @@ const start = async () => {
 
     // Notifications et messages en temps réel, sur le même port que l'API.
     initRealtime(server);
+
+    // Newsletter : envoi périodique aux parents abonnés.
+    startNewsletterScheduler();
 
     server.on('error', (error) => {
       if (error.code === 'EADDRINUSE') {

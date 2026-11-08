@@ -26,7 +26,7 @@ npm run check:smtp       # vérifie la configuration d'envoi des e-mails
 | `src/validators` | Validation des données reçues |
 | `src/realtime` | Serveur Socket.IO (notifications et messages en temps réel) |
 | `src/data` | Questions du questionnaire chargées au premier démarrage |
-| `src/scripts` | Scripts ponctuels (`check:smtp`, `seed:avatars`) |
+| `src/scripts` | Script ponctuel (`check:smtp`) |
 | `tests` | Tests de l'API |
 
 Point d'entrée : `src/server.js` se connecte à MongoDB, puis démarre l'API et Socket.IO sur le même port.

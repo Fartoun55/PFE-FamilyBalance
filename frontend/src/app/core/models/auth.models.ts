@@ -7,6 +7,8 @@ export interface UserProfile {
   email: string;
   role: UserRole;
   phone?: string;
+  /** Photo de profil hébergée par le serveur (/uploads/avatars/...). */
+  avatarUrl?: string | null;
   createdAt?: string;
   updatedAt?: string;
   /** Présent uniquement pour role === 'adolescent'. */

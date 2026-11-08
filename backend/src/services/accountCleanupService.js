@@ -4,6 +4,8 @@ const RiskAlert = require('../models/RiskAlert');
 const LearningProgress = require('../models/LearningProgress');
 const NewsletterDigest = require('../models/NewsletterDigest');
 const ParentToolkitItem = require('../models/ParentToolkitItem');
+const NewsletterSubscription = require('../models/NewsletterSubscription');
+const ResourceFavorite = require('../models/ResourceFavorite');
 const TeleconsultationAppointment = require('../models/TeleconsultationAppointment');
 const TeleconsultationMessage = require('../models/TeleconsultationMessage');
 const TeleconsultationSpecialistProfile = require('../models/TeleconsultationSpecialistProfile');
@@ -12,6 +14,8 @@ const EmailVerificationToken = require('../models/EmailVerificationToken');
 const PasswordResetToken = require('../models/PasswordResetToken');
 const MfaChallenge = require('../models/MfaChallenge');
 const Notification = require('../models/Notification');
+const User = require('../models/User');
+const { deleteUploadedFile } = require('../middleware/uploadMiddleware');
 
 /** Politique de mot de passe des comptes créés par l'administrateur. */
 const PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{10,}$/;
@@ -26,6 +30,10 @@ const ACTIVE_APPOINTMENT_STATUSES = ['pending', 'confirmed', 'in-progress'];
  * en base après la suppression d'un compte.
  */
 const wipeUserData = async (userId) => {
+  // Photo de profil hébergée par le serveur : le fichier est effacé avec le compte.
+  const owner = await User.findById(userId, 'avatarUrl').lean();
+  if (owner?.avatarUrl) deleteUploadedFile(owner.avatarUrl);
+
   await Promise.all([
     SurveySession.deleteMany({ user: userId }),
     ScoreRecord.deleteMany({ user: userId }),
@@ -33,6 +41,8 @@ const wipeUserData = async (userId) => {
     LearningProgress.deleteMany({ user: userId }),
     NewsletterDigest.deleteMany({ user: userId }),
     ParentToolkitItem.deleteMany({ parent: userId }),
+    NewsletterSubscription.deleteMany({ user: userId }),
+    ResourceFavorite.deleteMany({ user: userId }),
     TeleconsultationAppointment.deleteMany({ $or: [{ patient: userId }, { specialistUser: userId }] }),
     TeleconsultationMessage.deleteMany({ $or: [{ sender: userId }, { recipient: userId }] }),
     TeleconsultationSpecialistProfile.deleteMany({ linkedUser: userId }),

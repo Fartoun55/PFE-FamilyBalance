@@ -13,8 +13,11 @@ const {
   forgotPassword,
   resetPasswordWithToken,
   addAdolescent,
+  uploadMyAvatar,
+  deleteMyAvatar,
 } = require('../controllers/authController');
 const { protect, authorizeRoles } = require('../middleware/authMiddleware');
+const { uploadAvatarFile } = require('../middleware/uploadMiddleware');
 
 const router = express.Router();
 
@@ -29,6 +32,9 @@ router.get('/me/adolescents', protect, authorizeRoles('parent'), myAdolescents);
 router.post('/me/adolescents', protect, authorizeRoles('parent'), addAdolescent);
 router.patch('/me', protect, updateMyProfile);
 router.patch('/me/password', protect, changeMyPassword);
+// Photo de profil : chaque compte (parent, adolescent, spécialiste, admin) gère la sienne.
+router.post('/me/avatar', protect, uploadAvatarFile, uploadMyAvatar);
+router.delete('/me/avatar', protect, deleteMyAvatar);
 router.post('/forgot-password', forgotPassword);
 router.post('/reset-password', resetPasswordWithToken);
 router.get('/admin-only-check', protect, authorizeRoles('admin'), (req, res) => {

@@ -102,7 +102,7 @@ const parseInput = (body = {}, mode) => {
   if (data.phone && !/^[+\d][\d\s.-]{5,19}$/.test(data.phone)) errors.phone = 'Numéro de téléphone invalide.';
   if (data.bio && data.bio.length > 1000) errors.bio = '1000 caractères maximum.';
   if (data.tariff !== undefined && (!Number.isFinite(data.tariff) || data.tariff < 0 || data.tariff > 1000)) {
-    errors.tariff = 'Le tarif doit être un nombre entre 0 et 1000 €.';
+    errors.tariff = 'Le tarif doit être un nombre entre 0 et 1000 DT.';
   }
 
   if (body.languages !== undefined) {

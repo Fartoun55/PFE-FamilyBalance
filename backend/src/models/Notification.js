@@ -13,6 +13,7 @@ const NOTIFICATION_TYPES = [
   'risk-alert', // parent : profil à risque élevé détecté
   'reevaluation-due', // parent / adolescent : réévaluation (questionnaire) à faire
   'resource-published', // parent / adolescent : nouvelle ressource adaptée à l'âge
+  'contract-to-sign', // adolescent : contrat numérique familial à lire et valider
 ];
 
 const notificationSchema = new Schema(

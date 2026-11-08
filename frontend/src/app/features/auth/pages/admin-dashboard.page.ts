@@ -333,11 +333,11 @@ interface ModerationItem {
                       </div>
                       <div class="f-group">
                         <label>N° de licence</label>
-                        <input class="f-input" formControlName="licenseNumber" placeholder="RPPS …"/>
+                        <input class="f-input" formControlName="licenseNumber" placeholder="N° d’inscription à l’Ordre…"/>
                       </div>
                       <div class="f-group">
                         <label>Ville</label>
-                        <input class="f-input" formControlName="city" placeholder="Paris"/>
+                        <input class="f-input" formControlName="city" placeholder="Tunis"/>
                       </div>
                     </div>
                   </fieldset>

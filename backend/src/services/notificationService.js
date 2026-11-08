@@ -408,6 +408,19 @@ const notifyResourcePublished = (resource) => safely('ressource publiée', async
   }
 });
 
+// Contrat numérique créé ou modifié par le parent : l'enfant concerné est invité à le valider.
+const notifyContractToSign = (contract) => safely('contrat à valider', async () => {
+  if (!contract.child) return;
+  await createNotification(contract.child._id || contract.child, {
+    type: 'contract-to-sign',
+    title: 'Un contrat numérique t’attend',
+    message: `Tes parents ont préparé « ${truncate(contract.title, 80)} ». Lis les engagements et valide-le.`,
+    link: '/education/resources',
+    linkParams: { tab: 'toolbox' },
+    data: { itemId: String(contract._id) },
+  });
+});
+
 module.exports = {
   listNotifications,
   getUnreadCount,
@@ -420,4 +433,5 @@ module.exports = {
   notifyMessageReceived,
   notifyScoreStored,
   notifyResourcePublished,
+  notifyContractToSign,
 };

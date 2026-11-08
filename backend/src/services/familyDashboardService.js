@@ -9,12 +9,6 @@ const addMonths = (date, months) => {
   return copy;
 };
 
-const generateAvatarUrl = (firstName = '', lastName = '') => {
-  const name = encodeURIComponent(`${firstName || ''} ${lastName || ''}`.trim());
-  // Use ui-avatars as a lightweight avatar generation service
-  return `https://ui-avatars.com/api/?name=${name}&background=eef4ff&color=1246c4&size=128`;
-};
-
 const toHistoryPoint = (record) => ({
   calculatedAt: record.calculatedAt,
   globalScore: record.globalScore,
@@ -68,7 +62,8 @@ const buildChildDashboard = async (child, now = new Date()) => {
       firstName: child.firstName,
       lastName: child.lastName,
       email: child.email,
-      avatarUrl: child.avatarUrl || generateAvatarUrl(child.firstName, child.lastName),
+      // Sans photo, l'interface affiche les initiales (aucun service externe).
+      avatarUrl: child.avatarUrl || null,
       phone: child.phone,
       birthDate: child?.adolescentProfile?.birthDate || null,
       consentGiven: Boolean(child?.adolescentProfile?.consentGiven),

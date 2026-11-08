@@ -79,10 +79,47 @@ const uploadResourceFile = (req, res, next) => {
   });
 };
 
-// Supprime physiquement un fichier précédemment uploadé (remplacement ou suppression de
-// ressource). Échoue silencieusement si le fichier n'existe déjà plus.
+// --- Photos de profil -------------------------------------------------------------------
+
+const AVATAR_ROOT = path.join(__dirname, '..', '..', 'uploads', 'avatars');
+fs.mkdirSync(AVATAR_ROOT, { recursive: true });
+
+const AVATAR_MIME = ['image/jpeg', 'image/png', 'image/webp'];
+const MAX_AVATAR_SIZE_BYTES = 2 * 1024 * 1024; // 2 Mo
+
+const avatarUpload = multer({
+  storage: multer.diskStorage({
+    destination: (_req, _file, cb) => cb(null, AVATAR_ROOT),
+    filename: (_req, file, cb) => cb(null, `${Date.now()}-${crypto.randomBytes(8).toString('hex')}${EXTENSION_BY_MIME[file.mimetype]}`),
+  }),
+  fileFilter: (_req, file, cb) => {
+    if (!AVATAR_MIME.includes(file.mimetype)) {
+      cb(new AppError('Format de photo non autorisé : JPG, PNG ou WebP uniquement.', 400));
+      return;
+    }
+    cb(null, true);
+  },
+  limits: { fileSize: MAX_AVATAR_SIZE_BYTES, files: 1 },
+}).single('avatar');
+
+const uploadAvatarFile = (req, res, next) => {
+  avatarUpload(req, res, (err) => {
+    if (!err) {
+      next();
+      return;
+    }
+    if (err instanceof multer.MulterError) {
+      next(new AppError(err.code === 'LIMIT_FILE_SIZE' ? 'La photo dépasse la taille maximale autorisée (2 Mo).' : `Erreur de téléversement : ${err.message}`, 400));
+      return;
+    }
+    next(err);
+  });
+};
+
+// Supprime physiquement un fichier précédemment uploadé (ressource éducative ou photo de
+// profil). Échoue silencieusement si le fichier n'existe déjà plus.
 const deleteUploadedFile = (fileUrl) => {
-  if (!fileUrl || !fileUrl.startsWith('/uploads/education/')) {
+  if (!fileUrl || !/^\/uploads\/(education|avatars)\/[\w.-]+$/.test(fileUrl)) {
     return;
   }
 
@@ -131,4 +168,4 @@ const verifyUploadedFileSignature = (filePath, declaredMimetype) => {
   return matchesSignature(header, declaredMimetype);
 };
 
-module.exports = { uploadResourceFile, deleteUploadedFile, verifyUploadedFileSignature };
+module.exports = { uploadResourceFile, uploadAvatarFile, deleteUploadedFile, verifyUploadedFileSignature };

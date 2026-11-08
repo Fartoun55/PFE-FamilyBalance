@@ -8,7 +8,8 @@ export type NotificationType =
   | 'score-available'
   | 'risk-alert'
   | 'reevaluation-due'
-  | 'resource-published';
+  | 'resource-published'
+  | 'contract-to-sign';
 
 export interface AppNotification {
   _id: string;

@@ -1,5 +1,5 @@
 const nodemailer = require('nodemailer');
-const { env } = require('../config/env');
+const { env, buildAppUrl } = require('../config/env');
 
 const hasSmtpConfig = () => Boolean(env.smtpHost && env.smtpUser && env.smtpPass);
 
@@ -181,8 +181,84 @@ const sendMfaCodeEmailOrFallback = async ({ to, code, firstName }) => {
   );
 };
 
+const escapeHtml = (value) =>
+  String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+// Un fichier hébergé par le serveur a une adresse relative (/uploads/...) : l'e-mail a besoin d'une URL complète.
+const absoluteUrl = (url) => (/^https?:\/\//i.test(url || '') ? url : buildAppUrl(url || '/'));
+
+const resourceLinkHtml = (r) =>
+  `<li><a href="${escapeHtml(absoluteUrl(r.contentUrl))}" style="color:#0b57d0;">${escapeHtml(r.title)}</a> <span style="color:#6b7280;">(${escapeHtml(r.category)})</span></li>`;
+
+const sendNewsletterEmail = async (to, newsletter, unsubscribeUrl) => {
+  const pageUrl = buildAppUrl('/education/resources?tab=newsletter');
+
+  const themesHtml = newsletter.themes
+    .map(
+      (t) => `
+        <h3 style="margin:20px 0 6px;color:#0b3a66;">${escapeHtml(t.label)}</h3>
+        ${t.tips.map((tip) => `<p style="margin:4px 0;"><strong>${escapeHtml(tip.ageLabel)} :</strong> ${escapeHtml(tip.text)}</p>`).join('')}
+        ${t.resources.length ? `<ul>${t.resources.map(resourceLinkHtml).join('')}</ul>` : ''}`
+    )
+    .join('');
+  const screenHtml = newsletter.screenTime.map((s) => `<li><strong>${escapeHtml(s.ageLabel)} :</strong> ${escapeHtml(s.text)}</li>`).join('');
+  const newHtml = newsletter.newResources.map(resourceLinkHtml).join('');
+  const learningHtml = newsletter.learning
+    .map((l) => `<li>${escapeHtml(l.title)} (${escapeHtml(l.ageLabel)}, ${l.courses} cours)${l.recommendedFor.length ? ` — conseillé pour ${escapeHtml(l.recommendedFor.join(', '))}` : ''}</li>`)
+    .join('');
+
+  const text = [
+    newsletter.greeting,
+    '',
+    newsletter.intro,
+    ...newsletter.themes.flatMap((t) => ['', t.label.toUpperCase(), ...t.tips.map((tip) => `- ${tip.ageLabel} : ${tip.text}`)]),
+    '',
+    'Équilibre du temps d’écran :',
+    ...newsletter.screenTime.map((s) => `- ${s.ageLabel} : ${s.text}`),
+    '',
+    newsletter.newResources.length ? 'Nouveaux articles :' : '',
+    ...newsletter.newResources.map((r) => `- ${r.title} : ${absoluteUrl(r.contentUrl)}`),
+    '',
+    `Votre espace : ${pageUrl}`,
+    `Se désabonner : ${unsubscribeUrl}`,
+  ].join('\n');
+
+  return sendMailOrFallback(
+    () => ({
+      from: env.smtpFrom,
+      to,
+      subject: newsletter.subject,
+      text,
+      html: `
+      <div style="font-family: Arial, sans-serif; line-height: 1.55; color: #1f2937; max-width: 620px;">
+        <h2 style="color:#0b57d0;">${escapeHtml(newsletter.subject)}</h2>
+        <p>${escapeHtml(newsletter.greeting)}</p>
+        <p>${escapeHtml(newsletter.intro)}</p>
+        ${themesHtml}
+        <h3 style="margin:20px 0 6px;color:#0b3a66;">Équilibre du temps d’écran</h3>
+        <ul>${screenHtml}</ul>
+        ${newHtml ? `<h3 style="margin:20px 0 6px;color:#0b3a66;">Articles récemment ajoutés</h3><ul>${newHtml}</ul>` : ''}
+        <h3 style="margin:20px 0 6px;color:#0b3a66;">Parcours e-learning disponibles</h3>
+        <ul>${learningHtml}</ul>
+        <p style="margin-top:20px;">
+          <a href="${pageUrl}" style="background:#0b57d0;color:#fff;padding:12px 18px;text-decoration:none;border-radius:8px;display:inline-block;">
+            Ouvrir mon espace éducatif
+          </a>
+        </p>
+        <p style="font-size:12px;color:#6b7280;margin-top:24px;">
+          Vous recevez cet e-mail car vous êtes abonné à la newsletter FamilyBalance.
+          <a href="${escapeHtml(unsubscribeUrl)}" style="color:#6b7280;">Se désabonner</a>
+        </p>
+      </div>
+    `,
+    }),
+    { sent: false }
+  );
+};
+
 module.exports = {
   sendResetPasswordEmail,
   sendEmailVerificationEmail,
   sendMfaCodeEmail,
+  sendNewsletterEmail,
 };

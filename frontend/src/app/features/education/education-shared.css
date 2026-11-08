@@ -1,0 +1,92 @@
+/* Styles communs aux composants de l'espace éducatif. */
+:host { display: block; min-width: 0; }
+
+.card {
+  display: grid;
+  gap: 16px;
+  padding: clamp(18px, 3vw, 26px);
+  border-radius: var(--fb-radius-md);
+  background: var(--fb-surface);
+  box-shadow: var(--fb-elev-1);
+  min-width: 0;
+}
+.card h2 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
+.card h3 { margin: 0; font-size: 15.5px; font-weight: 700; }
+
+/* Bandeau « Comment ça marche » en haut de chaque onglet */
+.how {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: how;
+}
+.how li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px;
+  align-items: start;
+  padding: 12px 14px;
+  border-radius: var(--fb-radius-sm);
+  background: var(--fb-primary-tint);
+  color: var(--fb-text-mid);
+  font-size: 13.5px;
+  line-height: 1.45;
+  counter-increment: how;
+}
+.how li::before {
+  content: counter(how);
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--fb-primary);
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.how strong { color: var(--fb-text); }
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: var(--fb-radius-pill);
+  background: var(--fb-primary-soft);
+  color: var(--fb-primary-strong);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.chip mat-icon { width: 15px; height: 15px; font-size: 15px; }
+.chip--neutral { background: var(--fb-surface-alt); color: var(--fb-text-mid); }
+.chip--success { background: rgba(var(--fb-success-rgb), 0.1); color: var(--fb-success-ink); }
+.chip--warning { background: var(--fb-accent-soft); color: var(--fb-warning-ink); }
+.chip--danger { background: rgba(var(--fb-danger-rgb), 0.08); color: var(--fb-danger); }
+
+.label { margin: 0; font-size: 12.5px; font-weight: 700; color: var(--fb-muted); text-transform: uppercase; letter-spacing: 0.03em; }
+.muted { margin: 0; color: var(--fb-muted); font-size: 13px; }
+.text { margin: 0; color: var(--fb-text-mid); font-size: 14px; line-height: 1.55; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.spacer { flex: 1; }
+.full { grid-column: 1 / -1; }
+mat-form-field { width: 100%; }
+
+.progress { height: 8px; border-radius: var(--fb-radius-pill); background: var(--fb-surface-alt); overflow: hidden; }
+.progress > span { display: block; height: 100%; border-radius: inherit; background: var(--fb-primary); transition: width 0.4s var(--fb-ease); }
+.progress--done > span { background: var(--fb-success); }
+
+.danger { color: var(--fb-danger) !important; }
+
+.modal-wide { width: min(760px, 100%); display: grid; gap: 16px; }
+.modal-head { display: flex; align-items: flex-start; gap: 12px; }
+.modal-head h3 { flex: 1; margin: 0; font-size: 19px; }
+.modal-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
+
+@media (max-width: 768px) {
+  .how { grid-template-columns: minmax(0, 1fr); }
+}

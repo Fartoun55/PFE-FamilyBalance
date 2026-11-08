@@ -27,6 +27,7 @@ const {
   validateUpdateProfileInput,
 } = require('../validators/authValidators');
 const { useSecureCookies } = require('../config/env');
+const { setAvatar, removeAvatar } = require('../services/avatarService');
 
 const cookieOptions = () => ({
   httpOnly: true,
@@ -352,6 +353,26 @@ const addAdolescent = asyncHandler(async (req, res) => {
   });
 });
 
+const uploadMyAvatar = asyncHandler(async (req, res) => {
+  const user = await setAvatar(req.user._id, req.file);
+
+  res.status(200).json({
+    status: 'success',
+    message: 'Photo de profil mise à jour.',
+    user,
+  });
+});
+
+const deleteMyAvatar = asyncHandler(async (req, res) => {
+  const user = await removeAvatar(req.user._id);
+
+  res.status(200).json({
+    status: 'success',
+    message: 'Photo de profil supprimée.',
+    user,
+  });
+});
+
 module.exports = {
   register,
   verifyEmail,
@@ -366,4 +387,6 @@ module.exports = {
   forgotPassword,
   resetPasswordWithToken,
   addAdolescent,
+  uploadMyAvatar,
+  deleteMyAvatar,
 };

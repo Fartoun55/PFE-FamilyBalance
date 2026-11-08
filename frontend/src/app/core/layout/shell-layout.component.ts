@@ -144,7 +144,8 @@ const ROLE_LABELS: Record<UserRole, string> = {
           <app-notification-bell></app-notification-bell>
 
           <button class="account" type="button" [matMenuTriggerFor]="accountMenu" aria-label="Mon compte">
-            <span class="account-avatar" aria-hidden="true">{{ initials() }}</span>
+            <img class="account-avatar account-avatar--photo" *ngIf="avatarUrl(); else initialsBadge" [src]="avatarUrl()" alt="" />
+            <ng-template #initialsBadge><span class="account-avatar" aria-hidden="true">{{ initials() }}</span></ng-template>
             <span class="account-text" *ngIf="!isPhone()">
               <strong>{{ displayName() }}</strong>
               <small>{{ roleLabel() }}</small>
@@ -267,6 +268,7 @@ const ROLE_LABELS: Record<UserRole, string> = {
         font-size: 13px;
         font-weight: 700;
       }
+      .account-avatar--photo { object-fit: cover; background: var(--fb-surface-alt); }
       .account-text { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.2; }
       .account-text strong { font-size: 13.5px; max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       .account-text small { font-size: 12px; color: var(--fb-muted); }
@@ -304,6 +306,7 @@ export default class ShellLayoutComponent {
     const user = this.auth.currentUser();
     return user ? `${user.firstName} ${user.lastName}`.trim() : 'Mon compte';
   });
+  protected readonly avatarUrl = computed(() => this.auth.currentUser()?.avatarUrl || null);
   protected readonly initials = computed(() => {
     const user = this.auth.currentUser();
     const value = `${user?.firstName?.[0] ?? ''}${user?.lastName?.[0] ?? ''}`.toUpperCase();

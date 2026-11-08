@@ -55,6 +55,26 @@ educationalResourceSchema.virtual('contentUrl').get(function contentUrl() {
   return this.fileUrl || this.externalUrl || null;
 });
 
+// Un lien de ressource doit être une vraie adresse web publique : les domaines réservés aux
+// exemples (example.com, .test, .local…) ne mènent nulle part (« Ce site est inaccessible »).
+const RESERVED_HOST = /(^|\.)(example\.(com|org|net)|localhost)$|\.(example|test|invalid|local)$/i;
+
+const externalUrlProblem = (value) => {
+  let url;
+  try {
+    url = new URL(value);
+  } catch {
+    return 'Adresse invalide : saisissez un lien complet commençant par https://';
+  }
+  if (!['http:', 'https:'].includes(url.protocol)) {
+    return 'Adresse invalide : seuls les liens http:// ou https:// sont acceptés.';
+  }
+  if (RESERVED_HOST.test(url.hostname)) {
+    return `« ${url.hostname} » est un domaine d’exemple qui n’existe pas : saisissez l’adresse réelle de la ressource.`;
+  }
+  return null;
+};
+
 educationalResourceSchema.pre('validate', function validateContent(next) {
   if (this.ageMin != null && this.ageMax != null && this.ageMin > this.ageMax) {
     next(new Error("La tranche d'âge est invalide : l'âge minimum dépasse l'âge maximum."));
@@ -69,6 +89,14 @@ educationalResourceSchema.pre('validate', function validateContent(next) {
   if (['video', 'link'].includes(this.contentType) && !this.externalUrl) {
     next(new Error('Une URL est requise pour une ressource de type vidéo ou lien externe.'));
     return;
+  }
+
+  if (this.externalUrl) {
+    const problem = externalUrlProblem(this.externalUrl);
+    if (problem) {
+      next(new Error(problem));
+      return;
+    }
   }
 
   next();

@@ -40,7 +40,7 @@ import { IllustrationComponent } from '../../../shared/components/illustration/i
           </ul>
         </div>
 
-        <p class="auth-trust"><mat-icon>verified_user</mat-icon>RGPD · HDS · Chiffrement des données</p>
+        <p class="auth-trust"><mat-icon>verified_user</mat-icon>Double authentification · Messages chiffrés</p>
       </aside>
 
       <main class="auth-main">
@@ -191,7 +191,7 @@ import { IllustrationComponent } from '../../../shared/components/illustration/i
                 <div class="auth-field">
                   <label class="auth-label" for="licenseNumber">N° de licence</label>
                   <div class="auth-control" [class.invalid]="form.get('licenseNumber')?.invalid && form.get('licenseNumber')?.touched">
-                    <input id="licenseNumber" formControlName="licenseNumber" placeholder="RPPS / Ordre…" />
+                    <input id="licenseNumber" formControlName="licenseNumber" placeholder="N° d’inscription à l’Ordre…" />
                   </div>
                 </div>
               </div>
@@ -199,13 +199,13 @@ import { IllustrationComponent } from '../../../shared/components/illustration/i
                 <div class="auth-field">
                   <label class="auth-label" for="city"><span>Ville<span class="auth-optional">facultatif</span></span></label>
                   <div class="auth-control">
-                    <input id="city" formControlName="city" placeholder="Paris, Lyon…" />
+                    <input id="city" formControlName="city" placeholder="Tunis, Ariana…" />
                   </div>
                 </div>
                 <div class="auth-field">
-                  <label class="auth-label" for="tariff"><span>Tarif (€)<span class="auth-optional">facultatif</span></span></label>
+                  <label class="auth-label" for="tariff"><span>Tarif (DT)<span class="auth-optional">facultatif</span></span></label>
                   <div class="auth-control">
-                    <mat-icon>euro</mat-icon>
+                    <mat-icon>payments</mat-icon>
                     <input id="tariff" type="number" formControlName="tariff" placeholder="60" />
                   </div>
                 </div>

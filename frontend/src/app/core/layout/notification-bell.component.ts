@@ -19,6 +19,7 @@ const TYPE_META: Record<NotificationType, { icon: string; tone: 'primary' | 'acc
   'risk-alert': { icon: 'priority_high', tone: 'danger' },
   'reevaluation-due': { icon: 'event_repeat', tone: 'accent' },
   'resource-published': { icon: 'menu_book', tone: 'neutral' },
+  'contract-to-sign': { icon: 'handshake', tone: 'neutral' },
 };
 
 @Component({

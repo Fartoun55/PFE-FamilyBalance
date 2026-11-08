@@ -96,11 +96,11 @@ const MESSAGE_POLL_MS = 60000;
                         <path d="M8 2a5 5 0 0 1 5 5c0 3.5-5 9-5 9S3 10.5 3 7a5 5 0 0 1 5-5z" stroke="currentColor" stroke-width="1.3"/>
                         <circle cx="8" cy="7" r="1.5" stroke="currentColor" stroke-width="1.3"/>
                       </svg>
-                      <input class="f-input" formControlName="city" placeholder="Paris, Lyon…"/>
+                      <input class="f-input" formControlName="city" placeholder="Tunis, Ariana…"/>
                     </div>
                   </div>
                   <div class="f-group">
-                    <label>Tarif max (€)</label>
+                    <label>Tarif max (DT)</label>
                     <div class="f-wrap">
                       <svg class="f-icon" viewBox="0 0 16 16" fill="none">
                         <circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.3"/>
@@ -137,7 +137,7 @@ const MESSAGE_POLL_MS = 60000;
                       <span>{{ s.specialization }} · {{ s.city || 'En ligne' }}</span>
                       <div class="spec-meta">
                         <span class="meta-pill">{{ s.languages.join(', ') || 'fr' }}</span>
-                        <span class="meta-pill price">{{ s.tariff }} €</span>
+                        <span class="meta-pill price">{{ s.tariff }} DT</span>
                         <span class="meta-pill" [class.available]="s.hasAvailability">
                           {{ s.hasAvailability ? 'Disponible' : 'Indisponible' }}
                         </span>

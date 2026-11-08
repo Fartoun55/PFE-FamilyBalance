@@ -9,6 +9,9 @@ const newsletterDigestSchema = new Schema(
     profileInsights: [{ type: String, trim: true }],
     scoreInsights: [{ type: String, trim: true }],
     recommendations: [{ type: String, trim: true }],
+    // Contenu complet de l'édition (conseils, articles, parcours…), pour la réafficher.
+    content: { type: Schema.Types.Mixed },
+    emailedAt: { type: Date },
   },
   { timestamps: true }
 );

@@ -48,13 +48,30 @@ const QUICK_ACTIONS: QuickAction[] = [
         <div class="col">
           <section class="fb-card identity">
             <div class="identity-top">
-              <span class="avatar" aria-hidden="true">{{ initials() }}</span>
+              <div class="avatar-box">
+                <img class="avatar avatar--photo" *ngIf="user()?.avatarUrl; else initialsAvatar" [src]="user()!.avatarUrl" alt="Photo de profil" />
+                <ng-template #initialsAvatar><span class="avatar" aria-hidden="true">{{ initials() }}</span></ng-template>
+                <span class="avatar-busy" *ngIf="uploadingPhoto()"><span class="fb-spinner"></span></span>
+              </div>
               <div class="identity-text">
                 <h2>{{ user()?.firstName }} {{ user()?.lastName }}</h2>
                 <p>{{ user()?.email }}</p>
                 <span class="fb-badge">{{ roleLabel() }}</span>
               </div>
             </div>
+
+            <div class="photo-actions">
+              <input #photoInput id="profile-photo" type="file" accept="image/*" hidden (change)="onPhotoSelected($event)" />
+              <button type="button" class="fb-btn fb-btn--sm fb-btn--soft" [disabled]="uploadingPhoto()" (click)="photoInput.click()">
+                <mat-icon>photo_camera</mat-icon>{{ user()?.avatarUrl ? 'Changer la photo' : 'Ajouter une photo' }}
+              </button>
+              <button type="button" class="fb-btn fb-btn--sm fb-btn--ghost" *ngIf="user()?.avatarUrl" [disabled]="uploadingPhoto()" (click)="removePhoto()">
+                <mat-icon>delete</mat-icon>Supprimer
+              </button>
+              <small class="photo-hint">JPG, PNG, WebP ou GIF · la photo est recadrée et compressée automatiquement</small>
+            </div>
+            <p class="photo-msg" role="status" *ngIf="photoMessage()">{{ photoMessage() }}</p>
+            <p class="photo-msg photo-msg--error" role="alert" *ngIf="photoError()">{{ photoError() }}</p>
             <dl class="identity-facts">
               <div>
                 <dt>Statut</dt>
@@ -197,13 +214,13 @@ const QUICK_ACTIONS: QuickAction[] = [
               <mat-icon>verified_user</mat-icon>
               <div>
                 <h3 class="card-title">Confidentialité et sécurité</h3>
-                <p class="card-sub">Vos données sont chiffrées et traitées conformément au RGPD.</p>
+                <p class="card-sub">Vos données personnelles sont protégées : votre bilan n'est partagé avec un spécialiste que si vous le décidez.</p>
               </div>
             </div>
             <ul>
-              <li><mat-icon>check</mat-icon>Données hébergées en France (HDS)</li>
-              <li><mat-icon>check</mat-icon>Chiffrement des échanges</li>
-              <li><mat-icon>check</mat-icon>Authentification multi-facteurs disponible</li>
+              <li><mat-icon>check</mat-icon>Connexion protégée par un code envoyé par e-mail</li>
+              <li><mat-icon>check</mat-icon>Mot de passe chiffré, jamais conservé en clair</li>
+              <li><mat-icon>check</mat-icon>Messages de téléconsultation chiffrés</li>
             </ul>
           </section>
         </div>
@@ -242,6 +259,14 @@ const QUICK_ACTIONS: QuickAction[] = [
       font-size: 24px;
       font-weight: 650;
     }
+    .avatar-box { position: relative; flex-shrink: 0; }
+    .avatar--photo { object-fit: cover; padding: 0; background: var(--fb-surface-alt); }
+    .avatar-busy { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 22px; background: rgba(255, 255, 255, 0.7); }
+    .photo-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; }
+    .photo-actions .fb-btn mat-icon { width: 18px; height: 18px; font-size: 18px; }
+    .photo-hint { color: var(--fb-muted); font-size: 12.5px; }
+    .photo-msg { margin: 8px 0 0; font-size: 13.5px; color: var(--fb-success-ink); }
+    .photo-msg--error { color: var(--fb-danger); }
     .identity-text { min-width: 0; }
     .identity-text h2 { margin: 0; font-size: 1.4rem; line-height: 1.2; }
     .identity-text p { margin: 2px 0 8px; color: var(--fb-text-mid); font-size: 14px; overflow-wrap: anywhere; }
@@ -369,6 +394,9 @@ export class ProfilePage implements OnInit {
   readonly saving = signal(false);
   readonly errorMessage = signal('');
   readonly successMessage = signal('');
+  readonly uploadingPhoto = signal(false);
+  readonly photoMessage = signal('');
+  readonly photoError = signal('');
   readonly user = this.authService.currentUser;
   readonly linkedAdolescents = signal<LinkedAdolescentProfile[]>([]);
   readonly adolescentSearchTerm = signal('');
@@ -445,6 +473,98 @@ export class ProfilePage implements OnInit {
       error: (e) => {
         this.saving.set(false);
         this.errorMessage.set(e?.error?.message || 'Impossible de mettre à jour le profil.');
+      },
+    });
+  }
+
+  onPhotoSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = ''; // permet de choisir à nouveau le même fichier
+    if (!file) return;
+
+    this.photoMessage.set('');
+    this.photoError.set('');
+    if (file.size > 25 * 1024 * 1024) {
+      this.photoError.set('La photo dépasse 25 Mo : choisissez une image plus légère.');
+      return;
+    }
+
+    this.uploadingPhoto.set(true);
+    this.toSquareJpeg(file)
+      .then((avatar) => this.sendPhoto(avatar))
+      .catch(() => {
+        this.uploadingPhoto.set(false);
+        this.photoError.set('Impossible de lire cette image. Choisissez une photo JPG, PNG, WebP ou GIF (les photos HEIC d’iPhone ne sont pas lues par le navigateur).');
+      });
+  }
+
+  /**
+   * Recadre la photo en carré (centre de l'image) et la réduit à 512 × 512 px en JPEG :
+   * une photo de téléphone de plusieurs Mo devient un fichier d'environ 50 à 150 Ko.
+   */
+  private toSquareJpeg(file: File): Promise<File> {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        const side = Math.min(img.naturalWidth, img.naturalHeight);
+        if (!side) {
+          reject(new Error('image vide'));
+          return;
+        }
+        const size = Math.min(512, side);
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          reject(new Error('canvas indisponible'));
+          return;
+        }
+        ctx.fillStyle = '#ffffff'; // fond blanc pour les PNG transparents
+        ctx.fillRect(0, 0, size, size);
+        ctx.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, size, size);
+        canvas.toBlob(
+          (blob) => (blob ? resolve(new File([blob], 'photo-profil.jpg', { type: 'image/jpeg' })) : reject(new Error('conversion impossible'))),
+          'image/jpeg',
+          0.88
+        );
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        reject(new Error('image illisible'));
+      };
+      img.src = url;
+    });
+  }
+
+  private sendPhoto(file: File): void {
+    this.authService.uploadAvatar(file).subscribe({
+      next: (r) => {
+        this.uploadingPhoto.set(false);
+        this.photoMessage.set(r.message || 'Photo de profil mise à jour.');
+      },
+      error: (e) => {
+        this.uploadingPhoto.set(false);
+        this.photoError.set(e?.error?.message || 'Envoi de la photo impossible.');
+      },
+    });
+  }
+
+  removePhoto(): void {
+    this.photoMessage.set('');
+    this.photoError.set('');
+    this.uploadingPhoto.set(true);
+    this.authService.deleteAvatar().subscribe({
+      next: (r) => {
+        this.uploadingPhoto.set(false);
+        this.photoMessage.set(r.message || 'Photo de profil supprimée.');
+      },
+      error: (e) => {
+        this.uploadingPhoto.set(false);
+        this.photoError.set(e?.error?.message || 'Suppression de la photo impossible.');
       },
     });
   }

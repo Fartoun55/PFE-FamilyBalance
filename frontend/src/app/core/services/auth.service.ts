@@ -134,6 +134,20 @@ export class AuthService {
       .pipe(tap((response) => this.setCurrentUser(response.user)));
   }
 
+  uploadAvatar(file: File): Observable<UpdateProfileResponse> {
+    const form = new FormData();
+    form.append('avatar', file, file.name);
+    return this.http
+      .post<UpdateProfileResponse>(`${API_BASE_URL}/auth/me/avatar`, form, { withCredentials: true })
+      .pipe(tap((response) => this.setCurrentUser(response.user)));
+  }
+
+  deleteAvatar(): Observable<UpdateProfileResponse> {
+    return this.http
+      .delete<UpdateProfileResponse>(`${API_BASE_URL}/auth/me/avatar`, { withCredentials: true })
+      .pipe(tap((response) => this.setCurrentUser(response.user)));
+  }
+
   getMyAdolescents(): Observable<MyAdolescentsResponse> {
     return this.http.get<MyAdolescentsResponse>(`${API_BASE_URL}/auth/me/adolescents`, {
       withCredentials: true,

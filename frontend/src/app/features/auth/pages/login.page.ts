@@ -39,7 +39,7 @@ import { IllustrationComponent } from '../../../shared/components/illustration/i
           </ul>
         </div>
 
-        <p class="auth-trust"><mat-icon>verified_user</mat-icon>Conforme RGPD · Données chiffrées</p>
+        <p class="auth-trust"><mat-icon>verified_user</mat-icon>Connexion sécurisée · Double authentification</p>
       </aside>
 
       <main class="auth-main">

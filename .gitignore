@@ -10,3 +10,6 @@ coverage/
 !.env.example
 .DS_Store
 Thumbs.db
+
+# Fichiers envoyés par les utilisateurs (photos de profil, ressources) : données, pas du code
+backend/uploads/

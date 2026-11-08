@@ -75,7 +75,7 @@ const ruleValidator = (group: AbstractControl): ValidationErrors | null => {
               </div>
               <div class="fb-field">
                 <label class="fb-label" for="sf-licenseNumber">N° de licence *</label>
-                <input id="sf-licenseNumber" class="fb-input" formControlName="licenseNumber" placeholder="RPPS, Ordre…" [class.invalid]="invalid('licenseNumber')" />
+                <input id="sf-licenseNumber" class="fb-input" formControlName="licenseNumber" placeholder="N° d’inscription à l’Ordre…" [class.invalid]="invalid('licenseNumber')" />
                 <span class="fb-error-text" *ngIf="invalid('licenseNumber')">{{ errorOf('licenseNumber', 'Le numéro de licence est obligatoire.') }}</span>
               </div>
               <div class="fb-field">
@@ -83,9 +83,9 @@ const ruleValidator = (group: AbstractControl): ValidationErrors | null => {
                 <input id="sf-city" class="fb-input" formControlName="city" placeholder="Tunis, Sfax…" />
               </div>
               <div class="fb-field">
-                <label class="fb-label" for="sf-tariff">Tarif de consultation (€)</label>
+                <label class="fb-label" for="sf-tariff">Tarif de consultation (DT)</label>
                 <input id="sf-tariff" class="fb-input" type="number" min="0" max="1000" formControlName="tariff" [class.invalid]="invalid('tariff')" />
-                <span class="fb-error-text" *ngIf="invalid('tariff')">{{ errorOf('tariff', 'Tarif entre 0 et 1000 €.') }}</span>
+                <span class="fb-error-text" *ngIf="invalid('tariff')">{{ errorOf('tariff', 'Tarif entre 0 et 1000 DT.') }}</span>
               </div>
               <div class="fb-field full">
                 <label class="fb-label" for="sf-languages">Langues de consultation *</label>

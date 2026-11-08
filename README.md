@@ -150,7 +150,6 @@ npm start                 # http://localhost:4200
 | `backend: npm run dev` | Démarre l'API avec rechargement automatique (nodemon) |
 | `backend: npm test` | Lance les tests Jest |
 | `backend: npm run check:smtp` | Vérifie la configuration d'envoi des e-mails (`-- adresse@exemple.com` pour envoyer un e-mail de test) |
-| `backend: npm run seed:avatars` | Ajoute un avatar aux adolescents qui n'en ont pas |
 | `frontend: npm run build` | Build Angular de production (`dist/familybalance-frontend/browser`) |
 | `frontend: node scripts/generate-illustrations.js` | Régénère les illustrations SVG de `src/assets/illustrations` |
 

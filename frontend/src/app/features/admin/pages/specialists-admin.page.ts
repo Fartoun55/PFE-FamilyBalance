@@ -131,7 +131,7 @@ import { SpecialistFormComponent, WEEK_DAYS } from '../components/specialist-for
                 </td>
                 <td>{{ s.specialization || '—' }}</td>
                 <td>{{ s.city || '—' }}</td>
-                <td>{{ s.tariff !== null ? s.tariff + ' €' : '—' }}</td>
+                <td>{{ s.tariff !== null ? s.tariff + ' DT' : '—' }}</td>
                 <td>
                   <span class="fb-badge" [class.fb-badge--success]="s.isActive" [class.fb-badge--neutral]="!s.isActive">
                     {{ s.isActive ? 'Actif' : 'Inactif' }}
@@ -180,7 +180,7 @@ import { SpecialistFormComponent, WEEK_DAYS } from '../components/specialist-for
             <div><dt>E-mail</dt><dd>{{ d.email }}</dd></div>
             <div><dt>Téléphone</dt><dd>{{ d.phone || '—' }}</dd></div>
             <div><dt>N° de licence</dt><dd>{{ d.licenseNumber || '—' }}</dd></div>
-            <div><dt>Tarif</dt><dd>{{ d.tariff !== null ? d.tariff + ' €' : '—' }}</dd></div>
+            <div><dt>Tarif</dt><dd>{{ d.tariff !== null ? d.tariff + ' DT' : '—' }}</dd></div>
             <div><dt>Langues</dt><dd>{{ d.languages.length ? d.languages.join(', ').toUpperCase() : '—' }}</dd></div>
             <div><dt>Dernière connexion</dt><dd>{{ d.lastLoginAt ? (d.lastLoginAt | date: 'dd/MM/yyyy HH:mm') : 'Jamais' }}</dd></div>
             <div><dt>Créé le</dt><dd>{{ d.createdAt | date: 'dd/MM/yyyy' }}</dd></div>
