@@ -4,6 +4,8 @@ FamilyBalance est une application web de prévention et d'accompagnement autour 
 
 Projet de fin d'études (PFE) — monorepo composé d'un frontend Angular, d'une API Node.js et de la configuration de déploiement (Docker, Kubernetes, Azure DevOps).
 
+La description détaillée de chaque module (fonctionnalités, règles de gestion, données, interfaces et routes de l'API) se trouve dans [docs/MODULES.md](docs/MODULES.md).
+
 ## Sommaire
 
 1. [Fonctionnalités](#fonctionnalités)
