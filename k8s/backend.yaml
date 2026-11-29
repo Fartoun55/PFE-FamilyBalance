@@ -62,7 +62,7 @@ spec:
   # 1 réplique : le temps réel (Socket.IO) et le stockage local des fichiers ne
   # sont pas partagés entre pods. Pour monter en charge : adaptateur Redis
   # pour Socket.IO + stockage partagé (Azure Files / Blob).
-  replicas: 1
+  replicas: 2
   strategy:
     type: Recreate   # le disque ReadWriteOnce ne peut être attaché qu'à un pod
   selector:
