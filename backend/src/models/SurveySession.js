@@ -9,6 +9,9 @@ const surveyAnswerSchema = new Schema(
     domain: { type: String, required: true, trim: true },
     type: { type: String, required: true, trim: true },
     answer: { type: Schema.Types.Mixed, required: true },
+    // Score 0-100 de la réponse, figé au moment où elle est donnée (questions à options notées ou
+    // Likert inversée). Absent : le service de scoring applique sa table de correspondance.
+    answerScore: { type: Number, min: 0, max: 100 },
     draft: { type: Boolean, default: false },
     answeredAt: { type: Date, default: Date.now },
     updatedAt: { type: Date, default: Date.now },

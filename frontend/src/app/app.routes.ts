@@ -17,6 +17,7 @@ import { EducationSpacePage } from './features/education/pages/education-space.p
 import { TeleconsultationPage } from './features/teleconsultation/pages/teleconsultation.page';
 import ShellLayoutComponent from './core/layout/shell-layout.component';
 import { SpecialistsAdminPage } from './features/admin/pages/specialists-admin.page';
+import { SurveyQuestionsAdminPage } from './features/admin/pages/survey-questions-admin.page';
 
 export const routes: Routes = [
 	{ path: '', pathMatch: 'full', redirectTo: 'auth/login' },
@@ -42,6 +43,7 @@ export const routes: Routes = [
 			{ path: 'scoring/results', component: ScoringDashboardPage },
 			{ path: 'admin/dashboard', component: AdminDashboardPage, canActivate: [adminGuard] },
 			{ path: 'admin/specialists', component: SpecialistsAdminPage, canActivate: [adminGuard] },
+			{ path: 'admin/survey-questions', component: SurveyQuestionsAdminPage, canActivate: [adminGuard] },
 		],
 	},
 	{ path: '**', redirectTo: 'auth/login' },

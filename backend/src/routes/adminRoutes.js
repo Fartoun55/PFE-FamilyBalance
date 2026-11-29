@@ -14,6 +14,7 @@ const {
   exportAccountsToPDF,
 } = require('../controllers/adminController');
 const specialists = require('../controllers/specialistAdminController');
+const surveyQuestions = require('../controllers/surveyAdminController');
 
 const router = express.Router();
 
@@ -25,6 +26,14 @@ router.post('/specialists', specialists.create);
 router.get('/specialists/:id', specialists.detail);
 router.patch('/specialists/:id', specialists.update);
 router.delete('/specialists/:id', specialists.remove);
+
+// Questions du questionnaire (4 dimensions × 4 tranches d'âge).
+router.get('/survey-questions', surveyQuestions.list);
+router.post('/survey-questions', surveyQuestions.create);
+router.get('/survey-questions/:id', surveyQuestions.detail);
+router.patch('/survey-questions/:id', surveyQuestions.update);
+router.patch('/survey-questions/:id/status', surveyQuestions.updateStatus);
+router.delete('/survey-questions/:id', surveyQuestions.remove);
 
 router.get('/accounts', listAccounts);
 router.post('/accounts', createAccount);

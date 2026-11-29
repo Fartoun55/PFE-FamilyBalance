@@ -45,6 +45,7 @@ const NAV_BY_ROLE: Record<UserRole, NavItem[]> = {
   admin: [
     { label: 'Administration', icon: 'admin_panel_settings', route: '/admin/dashboard' },
     { label: 'Spécialistes', icon: 'medical_services', route: '/admin/specialists' },
+    { label: 'Questionnaires', icon: 'quiz', route: '/admin/survey-questions' },
     { label: 'Ressources', icon: 'menu_book', route: '/education/resources' },
   ],
 };

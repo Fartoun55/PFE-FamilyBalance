@@ -90,18 +90,35 @@ const getSessionForActor = async (sessionId, actor) => {
   return null;
 };
 
+// Questions d'origine : créées si absentes, puis resynchronisées avec le fichier de seed tant que
+// l'administrateur ne les a ni modifiées (customized) ni supprimées (deletedAt). Le statut
+// actif / inactif n'est fixé qu'à la création : une question désactivée le reste.
 const ensureSeeded = async () => {
+  const existing = await SurveyQuestion.find({ code: { $in: surveyQuestionsSeed.map((q) => q.code) } })
+    .select('code customized deletedAt')
+    .lean();
+  const byCode = new Map(existing.map((question) => [question.code, question]));
+  const operations = [];
+
   for (const question of surveyQuestionsSeed) {
-    await SurveyQuestion.updateOne(
-      { code: question.code },
-      {
-        $set: {
-          ...question,
-          active: true,
-        },
-      },
-      { upsert: true }
-    );
+    const current = byCode.get(question.code);
+
+    if (!current) {
+      operations.push({ insertOne: { document: { ...question, source: 'seed', active: true } } });
+    } else if (!current.customized && !current.deletedAt) {
+      operations.push({ updateOne: { filter: { code: question.code }, update: { $set: { ...question, source: 'seed' } } } });
+    }
+  }
+
+  if (!operations.length) return;
+
+  try {
+    await SurveyQuestion.bulkWrite(operations, { ordered: false });
+  } catch (error) {
+    // Deux requêtes simultanées ont inséré la même question : l'index unique sur `code` garantit
+    // qu'elle n'existe qu'une fois, le doublon peut être ignoré.
+    const onlyDuplicates = (error?.writeErrors || []).every((item) => (item.code ?? item.err?.code) === 11000);
+    if (!(error?.code === 11000 || (error?.writeErrors?.length && onlyDuplicates))) throw error;
   }
 };
 
@@ -364,6 +381,26 @@ const normalizeAnswer = (question, rawAnswer, advance) => {
   return answer;
 };
 
+/**
+ * Score 0-100 d'une réponse quand la question le définit elle-même :
+ *  - choix unique dont l'option porte un score (questions créées par l'administrateur) ;
+ *  - Likert inversée (5 = situation la plus préoccupante).
+ * Renvoie undefined sinon : le service de scoring applique alors sa table par défaut.
+ */
+const scoreForAnswer = (question, answer) => {
+  if (question.type === 'single-choice') {
+    const option = (question.options || []).find((item) => item.value === String(answer));
+    return Number.isFinite(option?.score) ? option.score : undefined;
+  }
+
+  if (question.type === 'likert' && question.reverseScale) {
+    const numeric = Number(answer);
+    return Number.isInteger(numeric) && numeric >= 1 && numeric <= 5 ? ((5 - numeric) / 4) * 100 : undefined;
+  }
+
+  return undefined;
+};
+
 const upsertAnswer = (session, question, answer, draft) => {
   const index = session.answers.findIndex((item) => item.questionCode === question.code);
   const payload = {
@@ -372,6 +409,7 @@ const upsertAnswer = (session, question, answer, draft) => {
     domain: question.domain,
     type: question.type,
     answer,
+    answerScore: scoreForAnswer(question, answer),
     draft,
     answeredAt: new Date(),
     updatedAt: new Date(),
@@ -481,8 +519,12 @@ const startOrResumeSurvey = async ({ actor, age, domain, childId }) => {
         throw error;
       }
     }
-  } else if (!session.currentQuestionCode) {
-    session.currentQuestionCode = entryQuestion.code;
+  } else if (!session.currentQuestionCode || !questionMap.has(session.currentQuestionCode)) {
+    // Question courante absente (session neuve, ou question désactivée / supprimée par
+    // l'administrateur entre-temps) : reprise à la première question pas encore répondue.
+    const answered = new Set(session.answers.filter((item) => !item.draft).map((item) => item.questionCode));
+    const resumeQuestion = questions.find((question) => !answered.has(question.code)) || entryQuestion;
+    session.currentQuestionCode = resumeQuestion.code;
     session.lastSavedAt = new Date();
     await session.save();
   }
@@ -592,6 +634,9 @@ const completeSurvey = async ({ sessionId, actor }) => {
 };
 
 module.exports = {
+  AGE_SEGMENTS,
+  ensureSeeded,
+  scoreForAnswer,
   getAgeSegment,
   buildCatalog,
   startOrResumeSurvey,

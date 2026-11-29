@@ -91,7 +91,10 @@ const calculateSubScores = (answers = []) => {
   answers
     .filter((item) => !item.draft)
     .forEach((item) => {
-      const answerScore = normalizeAnswer(item.type, item.answer);
+      // Score figé avec la réponse (options notées par l'administrateur, Likert inversée) en priorité.
+      const answerScore = Number.isFinite(item.answerScore)
+        ? clamp(item.answerScore)
+        : normalizeAnswer(item.type, item.answer);
       const contributions = getContributionMap(item.domain);
 
       DIMENSIONS.forEach((dimension) => {
@@ -410,6 +413,8 @@ const getLatestScoringResult = async (actor, childId) => {
 };
 
 module.exports = {
+  /** Score appliqué par défaut à une réponse à choix unique sans score propre (questions d'origine). */
+  defaultChoiceScore: normalizeSingleChoice,
   selectSessionsForScore,
   describeDomainCoverage,
   calculateSubScores,

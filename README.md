@@ -4,7 +4,7 @@ FamilyBalance est une application web de prévention et d'accompagnement autour 
 
 Projet de fin d'études (PFE) — monorepo composé d'un frontend Angular, d'une API Node.js et de la configuration de déploiement (Docker, Kubernetes, Azure DevOps).
 
-La description détaillée de chaque module (fonctionnalités, règles de gestion, données, interfaces et routes de l'API) se trouve dans [docs/MODULES.md](docs/MODULES.md).
+La description détaillée de chaque module (fonctionnalités, règles de gestion, données, interfaces et routes de l'API) se trouve dans [docs/MODULES.md](docs/MODULES.md). Les diagrammes d'activité UML sont dans [docs/diagrammes/](docs/diagrammes/) (voir [Documentation UML](#documentation-uml)).
 
 ## Sommaire
 
@@ -17,6 +17,7 @@ La description détaillée de chaque module (fonctionnalités, règles de gestio
 7. [Tests](#tests)
 8. [Déploiement](#déploiement)
 9. [Sécurité](#sécurité)
+10. [Documentation UML](#documentation-uml)
 
 ## Fonctionnalités
 
@@ -25,12 +26,13 @@ La description détaillée de chaque module (fonctionnalités, règles de gestio
 | **Parent** | Inscription et connexion (MFA par e-mail), ajout des comptes de ses adolescents, questionnaire pour soi ou pour un enfant, résultats et historique, tableau de bord famille, export PDF du bilan, téléconsultation, ressources éducatives, parcours e-learning, boîte à outils (contrat numérique, planning), newsletter personnalisée |
 | **Adolescent** | Espace personnel, questionnaires adaptés à l'âge, résultats, ressources éducatives, téléconsultation |
 | **Spécialiste** | Demandes de téléconsultation, bilan partagé par le patient, tableau de bord clinique (patients, scores, alertes), annulation ou déplacement de rendez-vous, messagerie sécurisée, visioconférence |
-| **Administrateur** | Gestion des comptes (création, modification, activation, suppression, exports Excel / Word / PDF), gestion des spécialistes, gestion et publication des ressources éducatives, modération |
+| **Administrateur** | Gestion des comptes (création, modification, activation, suppression, exports Excel / Word / PDF), gestion des spécialistes, gestion des questionnaires (consultation, aperçu, ajout, modification, activation et suppression des questions par dimension et par tranche d'âge), gestion et publication des ressources éducatives, modération |
 
 Fonctions transverses :
 
-- **Questionnaire adaptatif** : questions selon l'âge et le domaine, règles de branchement selon les réponses, reprise d'une session en cours.
-- **Scoring** : score global sur 100, sous-scores (comportemental, émotionnel, social, parental), niveau de risque (vert, orange, rouge), alertes et recommandations. Le score **combine le dernier questionnaire de chaque domaine** (Émotions, Comportements, Social, Temps d'écran) réalisé dans les 90 derniers jours, pour la même tranche d'âge ; la page Résultats indique les domaines évalués et ceux qui restent à compléter.
+- **Questionnaire adaptatif** : questions selon la tranche d'âge (3-6, 7-11, 12-15, 16-18 ans) et la dimension (Émotions, Comportements, Social, Temps d'écran), règles de branchement selon les réponses, reprise d'une session en cours.
+- **Gestion des questionnaires par l'administrateur** : un jeu de 32 questions d'origine (8 par tranche d'âge) est créé au démarrage. L'administrateur peut consulter, modifier, désactiver ou supprimer chaque question, en ajouter et afficher un aperçu du questionnaire d'une tranche d'âge et d'une dimension. Chaque réponse d'une question à choix unique porte un score de 0 à 100, et une échelle de 1 à 5 peut être inversée pour une affirmation négative. Chaque dimension garde au moins une question active par tranche d'âge. Une question d'origine modifiée n'est plus réécrasée par le jeu initial, et une question supprimée n'est plus posée, mais les réponses déjà données restent dans les bilans.
+- **Scoring** : score global sur 100, sous-scores (comportemental, émotionnel, social, parental), niveau de risque (vert, orange, rouge), alertes et recommandations. Le score de chaque réponse est enregistré avec elle au moment où elle est donnée. Le score **combine le dernier questionnaire de chaque domaine** réalisé dans les 90 derniers jours, pour la même tranche d'âge. Un score est calculé dès le premier domaine terminé ; la page Résultats indique les domaines évalués et ceux qui restent à compléter.
 - **Notifications en temps réel** (Socket.IO) : rendez-vous, nouveaux messages, résultats disponibles, alertes de risque, rappels de réévaluation, ressources publiées.
 - **Téléconsultation** : annuaire et créneaux disponibles, réservation sans double réservation, messagerie chiffrée (AES-256-GCM), visioconférence Jitsi.
 
@@ -100,6 +102,11 @@ PFE_25-26/
 │   ├── .env.example
 │   ├── Dockerfile
 │   └── .dockerignore
+├── docs/
+│   ├── MODULES.md            # description détaillée des modules
+│   └── diagrammes/           # diagrammes d'activité UML
+│       ├── *.puml            # sources PlantUML
+│       └── staruml/          # FamilyBalance-Activites.mdj et son script de génération
 ├── k8s/
 │   ├── namespace.yaml
 │   ├── mongodb.yaml
@@ -185,7 +192,12 @@ cd backend
 npm test
 ```
 
-24 tests Jest (+ Supertest) vérifient sans base de données : route de santé, en-têtes de sécurité, erreurs 404, refus d'accès sans jeton ou avec un jeton invalide (401), validation des entrées (400), règles CORS, attribut Secure du cookie de session et calcul du score combiné (sélection du dernier questionnaire par domaine, fenêtre de 90 jours, tranche d'âge, domaines manquants).
+40 tests Jest (+ Supertest), répartis en 5 fichiers, vérifient sans base de données :
+- route de santé, en-têtes de sécurité, erreurs 404 ;
+- refus d'accès sans jeton ou avec un jeton invalide (401) et validation des entrées (400) ;
+- règles CORS et attribut Secure du cookie de session ;
+- calcul du score combiné : sélection du dernier questionnaire par domaine, fenêtre de 90 jours, tranche d'âge, domaines manquants ;
+- gestion des questionnaires (`surveyAdmin.test.js`) : validation d'une question (dimension, tranches d'âge, intitulé, réponses notées de 0 à 100), échelle inversée, score enregistré avec la réponse et prise en compte dans les sous-scores.
 
 Côté frontend, 14 tests unitaires (Karma + Jasmine) couvrent le composant racine et le service du questionnaire (catalogue, cache, sessions, réponses) :
 
@@ -276,3 +288,20 @@ microk8s kubectl -n familybalance logs deploy/familybalance-backend   # « Mongo
 - Messages de téléconsultation chiffrés en AES-256-GCM.
 - En-têtes de sécurité (helmet côté API, nginx côté frontend), CORS restreint, limitation du débit.
 - Backend et MongoDB exécutés sans privilèges root ; secrets fournis uniquement par Kubernetes, jamais inclus dans les images.
+
+## Documentation UML
+
+Les diagrammes d'activité des principaux processus sont fournis en deux formats dans [docs/diagrammes/](docs/diagrammes/) :
+
+| Diagramme | Processus |
+|---|---|
+| DA1 | Inscription et connexion (MFA) |
+| DA2 | Questionnaire adaptatif et calcul du score |
+| DA3 | Téléconsultation |
+| DA4 | Gestion des ressources éducatives |
+| DA5 | Gestion des questionnaires (StarUML uniquement) |
+
+- **StarUML** : [staruml/FamilyBalance-Activites.mdj](docs/diagrammes/staruml/FamilyBalance-Activites.mdj) regroupe les 5 diagrammes (couloirs, décisions, conditions de garde). L'ouvrir avec *File › Open* ; exporter une image avec *File › Export Diagram As*.
+- **PlantUML** : les fichiers `.puml` de DA1 à DA4 s'affichent avec l'extension PlantUML de VS Code ou sur plantuml.com.
+
+Le fichier `.mdj` est produit par un script : après une modification de [generate-activity-mdj.js](docs/diagrammes/staruml/generate-activity-mdj.js), le régénérer avec `node docs/diagrammes/staruml/generate-activity-mdj.js`. Cette commande écrase le fichier, et donc les retouches faites à la main dans StarUML.

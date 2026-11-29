@@ -1,0 +1,85 @@
+@startuml activite-evaluation
+title Diagramme d'activité — Questionnaire adaptatif et calcul du score
+skinparam activity {
+  BackgroundColor #F5F9FF
+  BorderColor #2B6CB0
+}
+skinparam swimlaneTitleFontStyle bold
+
+|Parent / Adolescent|
+start
+:Ouvrir le module « Questionnaire »;
+if (Parent ?) then (oui)
+  :Choisir la personne évaluée
+  (soi-même ou un enfant rattaché);
+else (non)
+endif
+:Choisir le domaine
+(Émotions, Comportements, Social, Temps d'écran);
+
+|Système|
+if (Enfant rattaché au parent ?) then (non)
+  :Refuser l'accès;
+  |Parent / Adolescent|
+  stop
+else (oui)
+endif
+:Déterminer la tranche d'âge
+(3-6, 7-11, 12-15, 16-18 ans);
+if (Session en cours pour ce domaine ?) then (oui)
+  :Reprendre la session
+  et ses réponses enregistrées;
+else (non)
+  :Créer une nouvelle session;
+endif
+
+repeat
+  :Afficher la question suivante
+  (selon âge, domaine et règles de branchement);
+  |Parent / Adolescent|
+  :Répondre à la question;
+  |Système|
+  :Enregistrer la réponse
+  et la progression;
+repeat while (Reste des questions ?) is (oui)
+->non;
+
+|Parent / Adolescent|
+:Terminer le questionnaire;
+
+|Système|
+:Combiner le dernier questionnaire de chaque domaine
+(90 derniers jours, même tranche d'âge);
+:Calculer les 4 sous-scores
+(comportemental, émotionnel, social, parental);
+:Appliquer la pondération selon l'âge
+et calculer le score global / 100;
+:Enregistrer le ScoreRecord;
+
+if (Score ≥ 75 ?) then (oui)
+  :Niveau vert — équilibre sain;
+elseif (Score ≥ 50 ?) then (oui)
+  :Niveau orange — vigilance légère;
+elseif (Score ≥ 25 ?) then (oui)
+  :Niveau orange — risque modéré;
+else (non)
+  :Niveau rouge — risque élevé;
+  :Créer une alerte (RiskAlert);
+  :Notifier le parent en temps réel (Socket.IO);
+endif
+:Générer les recommandations
+(sous-scores les plus faibles);
+
+|Parent / Adolescent|
+:Consulter les résultats,
+domaines évalués / à compléter
+et l'historique;
+if (Exporter le bilan ?) then (oui)
+  |Système|
+  :Générer le bilan PDF;
+  |Parent / Adolescent|
+  :Télécharger le PDF;
+else (non)
+endif
+stop
+@enduml

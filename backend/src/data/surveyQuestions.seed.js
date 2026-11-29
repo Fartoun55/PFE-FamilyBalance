@@ -170,6 +170,12 @@ const surveyQuestionsSeed = [
     supportPrompt: 'Je peux compter sur quelqu\'un quand j\'en ai besoin',
     freeConclusionPrompt: 'Si tu veux, raconte un moment important de ta semaine',
     screenType: 'text',
+    // Formulation négative : « Oui » (beaucoup d'écrans) est la réponse préoccupante.
+    // Les scores explicites remplacent la table par défaut (oui = 80, non = 30).
+    screenOptions: [
+      { label: 'Oui', value: 'yes', score: 30 },
+      { label: 'Non', value: 'no', score: 80 },
+    ],
   }),
   ...buildBlock({
     segment: '12-15',

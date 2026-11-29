@@ -313,10 +313,12 @@ Description détaillée de chaque module de la plateforme : objectif, acteurs, f
 - Exports de la liste des comptes en Excel, Word et PDF, et export anonymisé.
 - **Gestion des ressources éducatives** : ajout (image, PDF, vidéo, lien), modification, publication et dépublication.
 - **File de modération** : les ressources en brouillon en attente de publication.
+- **Gestion des questionnaires** : consultation (détail d'une question, réponses et scores, enchaînement, nombre de questionnaires répondus), aperçu du questionnaire d'une tranche d'âge et d'une dimension tel que la famille le remplit, ajout, modification, activation ou désactivation et suppression des questions, par dimension (émotions, comportements, social, temps d’écran) et par tranche d’âge (3-6, 7-11, 12-15, 16-18 ans). Un tableau indique le nombre de questions actives pour chaque tranche d’âge et chaque dimension. Types de question : choix unique (chaque réponse porte un score de 0 à 100), échelle de 1 à 5 (éventuellement inversée) ou réponse libre.
 
 ### Règles de gestion et sécurité
 
 - Toutes les routes d’administration sont réservées au rôle administrateur.
+- **Questionnaires** : toutes les questions, y compris les questions d’origine, sont modifiables et supprimables ; une question d’origine modifiée n’est plus resynchronisée avec le jeu initial. Chaque dimension garde au moins une question active par tranche d’âge. La suppression d’une question d’origine ou déjà répondue est « douce » : elle n’est plus posée ni listée, et les réponses déjà données restent dans les bilans. Le score d’une réponse est enregistré avec elle et utilisé par le calcul des sous-scores.
 - Un compte désactivé ne peut plus se connecter.
 - Les fichiers envoyés sont vérifiés (type et signature binaire) et limités en taille.
 
@@ -325,11 +327,13 @@ Description détaillée de chaque module de la plateforme : objectif, acteurs, f
 - User
 - TeleconsultationSpecialistProfile
 - EducationalResource
+- SurveyQuestion (origine, score des réponses, échelle inversée)
 
 ### Interfaces (Angular)
 
 - admin-dashboard (features/auth/pages)
 - specialists-admin et specialist-form (features/admin)
+- survey-questions-admin et survey-question-form (features/admin)
 - resource-admin (features/education/components)
 
 ### Points d’accès de l’API
@@ -341,6 +345,9 @@ Description détaillée de chaque module de la plateforme : objectif, acteurs, f
 | PATCH | `/api/admin/accounts/:id/status` | Activer ou désactiver |
 | GET / POST | `/api/admin/specialists` | Lister / créer des spécialistes |
 | GET / PATCH / DELETE | `/api/admin/specialists/:id` | Gérer un spécialiste |
+| GET / POST | `/api/admin/survey-questions` | Lister (filtres tranche d’âge, dimension, statut) / ajouter une question |
+| GET / PATCH / DELETE | `/api/admin/survey-questions/:id` | Consulter / modifier / supprimer une question |
+| PATCH | `/api/admin/survey-questions/:id/status` | Activer ou désactiver une question |
 | GET | `/api/admin/content/moderation-queue` | File de modération |
 | GET | `/api/admin/exports/accounts-excel | -word | -pdf` | Exports des comptes |
 | GET | `/api/admin/exports/anonymized-users` | Export anonymisé |
